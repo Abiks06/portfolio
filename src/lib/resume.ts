@@ -63,27 +63,33 @@ export type ResumeProject = {
   pipeline?: string[];
 };
 
-/** Role focuses: filter the projects and tailor the CV at /cv/<id>. */
-export const TRACKS: { id: Track; label: string; headline: string; skills: string[] }[] = [
-  {
-    id: "backend",
-    label: "Backend & security",
-    headline: "Backend Developer · Java, Spring Boot, PostgreSQL, security",
-    skills: ["Backend", "Languages", "Data", "Testing", "Infrastructure"],
-  },
-  {
-    id: "fullstack",
-    label: "Full-stack",
-    headline: "Full-Stack Developer · React, Next.js, TypeScript, Supabase",
-    skills: ["Frontend", "Languages", "Backend", "Data", "Testing"],
-  },
-  {
-    id: "ml",
-    label: "Applied ML & 3D",
-    headline: "Applied ML & Real-Time 3D · PyTorch, ONNX, WebGPU, Three.js",
-    skills: ["Languages", "Frontend", "Data", "Infrastructure"],
-  },
+/** Role focuses: each has a CV at /cv/<id>, written in resume.json under `cvs`. */
+export const TRACKS: { id: Track; label: string }[] = [
+  { id: "backend", label: "Backend & security" },
+  { id: "fullstack", label: "Full-stack" },
+  { id: "ml", label: "Applied ML & 3D" },
 ];
+
+/**
+ * A CV written for one role. Bullets are chosen by a phrase they contain, in the order given, so the
+ * wording itself stays in one place (the jobs above, or the project's own repo).
+ */
+export type TailoredCv = {
+  headline: string;
+  summary: string;
+  /** Put the projects above the jobs. */
+  projectsFirst?: boolean;
+  /** Employer name → phrases. */
+  work: Record<string, string[]>;
+  /** Project slug → phrases, in the order the projects appear. */
+  projects: Record<string, string[]>;
+  /** Phrases from the role titles, in order; every role by default. */
+  leadership?: string[];
+  /** Bullets per leadership role, one by default. */
+  leadershipPoints?: number;
+  skills: Record<string, string[]>;
+  certificates: string[];
+};
 
 /** The slug a repo's project gets on the page (matches getProjects). */
 export const repoSlug = (repo: string) => repo.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -111,6 +117,7 @@ export type Resume = {
   skills: { name: string; keywords: string[] }[];
   languages: { language: string; fluency: string }[];
   interests: { name: string }[];
+  cvs: Record<Track, TailoredCv>;
 };
 
 export const resume = data as Resume;

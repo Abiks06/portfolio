@@ -172,5 +172,83 @@
     { "name": "Basketball" },
     { "name": "Gaming" },
     { "name": "Reading" }
-  ]
+  ],
+  "cvs": {
+    "backend": {
+      "headline": "Backend Developer · Java, Spring Boot, PostgreSQL, security",
+      "summary": "Backend developer with a focus on security and data integrity. At Ecobank I worked in Java Spring Boot on REST APIs, JWT authentication, role-based access control and transactional PostgreSQL. In my own projects I have built encrypted PIN blocks and replay protection for an ATM simulator, and row-level security, data masking and per-dataset encryption for an analytics platform.",
+      "work": {
+        "Ecobank Ghana (eProcess)": ["JWT authentication", "exception handling", "PostgreSQL", "RESTful APIs", "Tested production systems"],
+        "Access Bank Ghana": ["Flexcube", "CI/CD"],
+        "Stanbic Bank Ghana": ["debug and test"],
+        "Morning Star High School": ["technical support"]
+      },
+      "projects": {
+        "atm-interface-simulator": ["Real cryptography", "state-machine core", "attack lab"],
+        "secure-analytics-pro": ["Row Level Security", "AES-256-GCM", "kinds of personal data"],
+        "issue-logger": ["Error ingestion API", "webhooks"]
+      },
+      "skills": {
+        "Backend": ["Spring Boot", "Spring Security", "Spring Data JPA", "Hibernate", "REST APIs", "FastAPI"],
+        "Security": ["JWT", "Role-based access control", "Row Level Security", "AES-256-GCM", "HMAC signing"],
+        "Languages": ["Java", "SQL", "Python", "TypeScript"],
+        "Data": ["PostgreSQL", "MySQL", "Supabase", "DuckDB"],
+        "Testing": ["JUnit", "Mockito", "Integration testing", "Vitest"],
+        "Infrastructure": ["Docker", "Linux", "Networking", "Active Directory", "Git"]
+      },
+      "certificates": ["Java", "Software Engineering Job Simulation", "Python Bootcamp"]
+    },
+    "fullstack": {
+      "headline": "Full-Stack Developer · React, Next.js, TypeScript, PostgreSQL",
+      "summary": "Full-stack developer who takes products from database to interface. I have built an issue tracker with role checks on every action, a storefront with a mobile money checkout flow and an analytics app that cleans messy files, using React, Next.js, TypeScript and PostgreSQL. I also bring Java Spring Boot experience from an internship at Ecobank.",
+      "projectsFirst": true,
+      "work": {
+        "Ecobank Ghana (eProcess)": ["RESTful APIs", "JWT authentication", "Tested production systems"],
+        "Access Bank Ghana": ["CI/CD", "Flexcube"],
+        "Stanbic Bank Ghana": ["debug and test"],
+        "Morning Star High School": ["technical support"]
+      },
+      "projects": {
+        "issue-logger": ["Team issue tracker", "SLA clocks", "webhooks"],
+        "easystore-ui": ["filterable shop", "Three-step checkout", "prerendered"],
+        "secure-analytics-pro": ["Full-stack analytics app", "Supabase backend"]
+      },
+      "skills": {
+        "Frontend": ["React", "Next.js", "Tailwind CSS", "Zustand", "Three.js", "Angular", "RxJS"],
+        "Languages": ["TypeScript", "JavaScript", "Java", "Python", "SQL"],
+        "Backend": ["Next.js server actions", "Spring Boot", "FastAPI", "REST APIs", "Auth.js"],
+        "Data": ["PostgreSQL", "Prisma", "Supabase", "MySQL"],
+        "Testing": ["Vitest", "JUnit", "Mockito"],
+        "Infrastructure": ["Docker", "Git", "Linux"]
+      },
+      "certificates": ["Responsive Web Design", "JavaScript Algorithms and Data Structures", "Web Development", "Software Engineering Job Simulation"]
+    },
+    "ml": {
+      "headline": "Applied ML & Real-Time 3D · PyTorch, ONNX, WebGPU, Three.js",
+      "summary": "Developer working on computer vision and real-time graphics that run in the browser. I built PlateSight, which reads 79% of 310 hand-labelled Ghanaian number plates exactly without uploading a photo, and led a 12-person team on an interactive 3D cash machine. I measure models on real-world data and drop what doesn't hold up, such as INT8 weights that failed an accuracy check.",
+      "projectsFirst": true,
+      "work": {
+        "Ecobank Ghana (eProcess)": ["RESTful APIs", "PostgreSQL"],
+        "Access Bank Ghana": ["Oracle Linux", "CI/CD"],
+        "Stanbic Bank Ghana": ["debug and test"],
+        "Morning Star High School": ["technical support"]
+      },
+      "projects": {
+        "license-plate-detection": ["Reads 79%", "Detectors trained", "entirely in the browser", "Web Workers"],
+        "secure-analytics-pro": ["Polars and DuckDB engine", "kinds of personal data"],
+        "atm-interface-simulator": ["interactive 3D machine"]
+      },
+      "leadership": ["License Plate", "3D ATM"],
+      "leadershipPoints": 3,
+      "skills": {
+        "Machine learning": ["PyTorch", "YOLO", "ONNX Runtime", "OCR", "Model evaluation"],
+        "Graphics": ["Three.js", "React Three Fiber", "GLSL", "WebGPU", "Spline"],
+        "Languages": ["Python", "TypeScript", "JavaScript", "C++", "SQL"],
+        "Data": ["Polars", "DuckDB", "PostgreSQL"],
+        "Frontend": ["React", "Next.js", "Web Workers"],
+        "Infrastructure": ["Docker", "Linux", "Git"]
+      },
+      "certificates": ["Python Bootcamp", "JavaScript Algorithms and Data Structures", "Software Engineering Job Simulation"]
+    }
+  }
 }

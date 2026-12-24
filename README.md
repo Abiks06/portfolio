@@ -78,7 +78,7 @@ Plain on purpose: a recruiter should know who I am, what I study, where I've wor
 - **Every project in full on the home page**, each with a case study: what it does, what was measured, and what was chosen over what.
 - **Skills with receipts:** each skill lists the jobs and projects that use it, worked out from the same data (`src/lib/evidence.ts`).
 - **Dark mode** follows the system until the visitor picks one, then remembers it.
-- **Printable CV** at [/cv](https://ayomide-abikoye.vercel.app/cv), generated from `resume.json` and the featured projects; "Save as PDF" gives a clean two-page A4. Role-tailored versions at [/cv/backend](https://ayomide-abikoye.vercel.app/cv/backend), [/cv/fullstack](https://ayomide-abikoye.vercel.app/cv/fullstack) and [/cv/ml](https://ayomide-abikoye.vercel.app/cv/ml) lead with that role's headline, projects and skills.
+- **Printable CV** at [/cv](https://ayomide-abikoye.vercel.app/cv), generated from `resume.json` and the featured projects; "Save as PDF" gives a clean two-page A4. Role-tailored versions at [/cv/backend](https://ayomide-abikoye.vercel.app/cv/backend), [/cv/fullstack](https://ayomide-abikoye.vercel.app/cv/fullstack) and [/cv/ml](https://ayomide-abikoye.vercel.app/cv/ml) are each written for that role: their own summary, section order, projects, bullets, skills and certificates, from `cvs` in `resume.json`. Bullets are picked by a phrase they contain, and the build warns if a phrase stops matching.
 
 ## Keeping it current
 

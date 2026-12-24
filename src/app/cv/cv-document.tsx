@@ -5,21 +5,97 @@ import { inOrder } from "@/lib/ink";
 import { formatRange, resume, TRACKS, type Track } from "@/lib/resume";
 import { PrintButton } from "./print-button";
 
-/** Position of a skill group in a track's order; groups the track doesn't list go last. */
-const rank = (order: string[], name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+/** The items holding each phrase, in the phrases' order. A phrase that no longer matches is skipped and reported in the build. */
+function pick<T>(items: T[], phrases: string[], text: (item: T) => string): T[] {
+  return phrases.flatMap((phrase) => {
+    const found = items.find((item) => text(item).includes(phrase));
+    if (!found) console.warn(`CV: nothing contains "${phrase}"`);
+    return found ? [found] : [];
+  });
+}
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
 
 /**
  * The CV, generated from content/resume.json and the GitHub-synced projects, so it never drifts from
- * the site. With a track it leads with that role: its headline, the projects tagged for it, and its
- * skill groups first.
+ * the site. With a track it's the version written for that role: its own summary, projects, bullets,
+ * skills and certificates (`cvs` in resume.json).
  */
 export async function CvDocument({ track }: { track?: Track }) {
-  const { basics, education, work, leadership, certificates, languages } = resume;
-  const focus = TRACKS.find((t) => t.id === track);
+  const { basics, education, languages } = resume;
+  const cv = track && resume.cvs[track];
   const all = inOrder(await getProjects());
-  const projects = (focus ? all.filter((p) => p.tracks.includes(focus.id)) : all.filter((p) => p.featured)).slice(0, 4);
-  const skills = focus ? [...resume.skills].sort((a, b) => rank(focus.skills, a.name) - rank(focus.skills, b.name)) : resume.skills;
+
+  const work = resume.work.map((w) => ({
+    ...w,
+    highlights: cv?.work[w.name] ? pick(w.highlights, cv.work[w.name], String) : w.highlights.slice(0, 4),
+  }));
+  const projects = cv
+    ? Object.entries(cv.projects).flatMap(([slug, phrases]) => {
+        const project = all.find((p) => p.slug === slug);
+        return project ? [{ ...project, highlights: pick(project.highlights, phrases, String) }] : [];
+      })
+    : all.filter((p) => p.featured).slice(0, 4);
+  const leadership = cv?.leadership ? pick(resume.leadership, cv.leadership, (l) => l.position) : resume.leadership;
+  const certificates = cv ? cv.certificates.flatMap((name) => resume.certificates.filter((c) => c.name === name)) : resume.certificates;
+  const skills = cv ? Object.entries(cv.skills).map(([name, keywords]) => ({ name, keywords })) : resume.skills;
+
+  const experienceSection = (
+    <>
+        <h2>Experience</h2>
+        {work.map((w) => (
+          <section key={`${w.name}-${w.startDate}`}>
+            <div className="cv-line">
+              <h3>
+                {w.position}, {w.name}
+              </h3>
+              <span>{formatRange(w.startDate, w.endDate)}</span>
+            </div>
+            <ul>
+              {w.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+    </>
+  );
+
+  const projectsSection = projects.length > 0 && (
+    <>
+      <h2>Selected projects</h2>
+      {projects.map((p) => (
+        <section key={p.slug}>
+          <div className="cv-line">
+            <h3>{p.name}</h3>
+            {(p.homepage ?? p.url) && <a href={(p.homepage ?? p.url)!}>{bare((p.homepage ?? p.url)!)}</a>}
+          </div>
+          {cv ? (
+            <>
+              <p className="cv-soft">{p.keywords.join(", ")}</p>
+              <ul>
+                {p.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p>{p.highlights[0] ?? p.description}</p>
+              {p.metrics.length > 0 && (
+                <p className="cv-soft">
+                  {p.metrics
+                    .slice(0, 2)
+                    .map((m) => `${m.value} ${m.label}`)
+                    .join("; ")}
+                  .
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      ))}
+    </>
+  );
 
   return (
     <main id="main" className="cv-page">
@@ -40,7 +116,7 @@ export async function CvDocument({ track }: { track?: Track }) {
       <article className="cv">
         <header>
           <h1>{basics.name}</h1>
-          <p className="cv-role">{focus?.headline ?? basics.label}</p>
+          <p className="cv-role">{cv?.headline ?? basics.label}</p>
           <ul>
             <li>
               <a href={`mailto:${basics.email}`}>{basics.email}</a>
@@ -53,44 +129,10 @@ export async function CvDocument({ track }: { track?: Track }) {
             ))}
           </ul>
         </header>
-        <p>{basics.summary}</p>
+        <p>{cv?.summary ?? basics.summary}</p>
 
-        <h2>Experience</h2>
-        {work.map((w) => (
-          <section key={`${w.name}-${w.startDate}`}>
-            <div className="cv-line">
-              <h3>
-                {w.position}, {w.name}
-              </h3>
-              <span>{formatRange(w.startDate, w.endDate)}</span>
-            </div>
-            <ul>
-              {w.highlights.slice(0, 4).map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-
-        {projects.length > 0 && <h2>Selected projects</h2>}
-        {projects.map((p) => (
-          <section key={p.slug}>
-            <div className="cv-line">
-              <h3>{p.name}</h3>
-              {(p.homepage ?? p.url) && <a href={(p.homepage ?? p.url)!}>{bare((p.homepage ?? p.url)!)}</a>}
-            </div>
-            <p>{p.highlights[0] ?? p.description}</p>
-            {p.metrics.length > 0 && (
-              <p className="cv-soft">
-                {p.metrics
-                  .slice(0, 2)
-                  .map((m) => `${m.value} ${m.label}`)
-                  .join("; ")}
-                .
-              </p>
-            )}
-          </section>
-        ))}
+        {cv?.projectsFirst ? projectsSection : experienceSection}
+        {cv?.projectsFirst ? experienceSection : projectsSection}
 
         <h2>Leadership</h2>
         {leadership.map((l) => (
@@ -101,8 +143,15 @@ export async function CvDocument({ track }: { track?: Track }) {
             </div>
             <p>
               {l.organization}
-              {l.teamSize ? `, ${l.teamSize}-person team` : ""}. {l.highlights[0]}
+              {l.teamSize ? `, ${l.teamSize}-person team` : ""}. {!cv?.leadershipPoints && l.highlights[0]}
             </p>
+            {cv?.leadershipPoints && (
+              <ul>
+                {l.highlights.slice(0, cv.leadershipPoints).map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
 
