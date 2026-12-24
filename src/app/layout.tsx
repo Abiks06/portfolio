@@ -1,27 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import localFont from "next/font/local";
 import { themeScript } from "@/components/theme";
-import { TopoBackground } from "@/components/topo-background";
 import { resume } from "@/lib/resume";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+// Descends from Bank Gothic; its contrast axis draws the figures.
+// Cut down to the letters, weights and widths used here (156 KB to about a third of that).
+const display = localFont({
+  src: "./fonts/science-gothic.woff2",
+  variable: "--font-science",
+  weight: "600 900",
+  declarations: [{ prop: "font-stretch", value: "75% 118%" }],
 });
-
-// Only used for small labels, so it shouldn't compete with the hero fonts for bandwidth.
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
+// Drawn so that 0/O and 1/l/I can't be confused, which suits someone who reads number plates.
+const text = localFont({ src: "./fonts/atkinson-hyperlegible-next.woff2", variable: "--font-atkinson", weight: "200 800" });
 
 const title = `${resume.basics.name} · ${resume.basics.label}`;
 const description =
-  "CS undergrad at Academic City University with internships at Ecobank, Access Bank and Stanbic. Secure full-stack apps, Spring Boot backends and real-time 3D.";
+  "I build software for places where mistakes are expensive. Computer Science at Academic City University, Accra, and internships at Ecobank, Access Bank and Stanbic: Spring Boot backends, secure full-stack apps and applied ML.";
 
 // The share image comes from app/opengraph-image.png.
 export const metadata: Metadata = {
@@ -44,26 +41,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f1ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#12110f" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f5f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1513" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      // The theme script sets data-theme before React hydrates.
-      suppressHydrationWarning
-      className={`${inter.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
-    >
+    // The theme script sets data-theme before React hydrates.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${display.variable} ${text.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      {/* No body background: <html> carries the paper colour, so the contour field can sit between them. */}
-      <body className="min-h-full flex flex-col text-ink">
-        <TopoBackground />
-        <SmoothScroll>{children}</SmoothScroll>
+      <body>
+        <a href="#main" className="skip">
+          Skip to the content
+        </a>
+        {children}
       </body>
     </html>
   );

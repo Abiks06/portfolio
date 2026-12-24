@@ -38,8 +38,6 @@ export type Project = {
   pipeline: string[];
 };
 
-export type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
-
 type GitHubRepo = {
   name: string;
   description: string | null;
@@ -222,120 +220,5 @@ export async function getGitHubStats(): Promise<{ publicRepos: number; followers
   } catch (error) {
     console.error(error);
     return null;
-  }
-}
-
-/** Last year of contributions. Needs GITHUB_TOKEN (GraphQL only); returns null without one. */
-export async function getContributions(): Promise<{ total: number; days: ContributionDay[] } | null> {
-  "use cache";
-  cacheLife(GITHUB_CACHE_LIFE);
-  cacheTag(GITHUB_CACHE_TAG);
-
-  if (!process.env.GITHUB_TOKEN) return null;
-
-  const query = `query($login: String!) {
-    user(login: $login) {
-      contributionsCollection {
-        contributionCalendar {
-          totalContributions
-          weeks { contributionDays { date contributionCount contributionLevel } }
-        }
-      }
-    }
-  }`;
-  const levels = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 } as const;
-
-  try {
-    const res = await fetch(`${API}/graphql`, {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({ query, variables: { login: USERNAME } }),
-    });
-    if (!res.ok) throw new Error(`GitHub GraphQL failed: ${res.status}`);
-    const { data } = await res.json();
-    const calendar = data.user.contributionsCollection.contributionCalendar;
-    const days: ContributionDay[] = calendar.weeks.flatMap(
-      (w: { contributionDays: { date: string; contributionCount: number; contributionLevel: keyof typeof levels }[] }) =>
-        w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount, level: levels[d.contributionLevel] })),
-    );
-    return { total: calendar.totalContributions, days };
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
-export type Activity = { id: string; kind: "push" | "pr" | "repo" | "release" | "star"; repo: string; title: string; url: string; at: string };
-
-type GitHubEvent = {
-  id: string;
-  type: string;
-  created_at: string;
-  repo: { name: string };
-  payload: {
-    head?: string;
-    ref?: string;
-    ref_type?: string;
-    action?: string;
-    number?: number;
-    pull_request?: { number: number; title?: string; html_url?: string; url?: string; merged?: boolean };
-    release?: { name: string | null; tag_name: string; html_url: string };
-  };
-};
-
-/**
- * The latest public things done on GitHub, newest first: pushes (with the commit message, which
- * the events API no longer includes), pull requests, new repositories and releases. Consecutive
- * pushes to one repo collapse into the newest. Empty when GitHub is unreachable.
- */
-export async function getActivity(limit = 5): Promise<Activity[]> {
-  "use cache";
-  cacheLife(GITHUB_CACHE_LIFE);
-  cacheTag(GITHUB_CACHE_TAG);
-
-  try {
-    const events = await gh<GitHubEvent[]>(`/users/${USERNAME}/events/public?per_page=40`);
-    events.sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const picked: GitHubEvent[] = [];
-    for (const e of events) {
-      if (picked.length >= limit) break;
-      const last = picked.at(-1);
-      // A run of the same kind of event on one repo collapses into its newest, so the feed shows a mix.
-      if (last && last.type === e.type && last.repo.name === e.repo.name) continue;
-      if (["PushEvent", "PullRequestEvent", "CreateEvent", "ReleaseEvent"].includes(e.type)) {
-        if (e.type === "CreateEvent" && e.payload.ref_type !== "repository") continue;
-        if (e.type === "PullRequestEvent" && !["opened", "closed"].includes(e.payload.action ?? "")) continue;
-        picked.push(e);
-      }
-    }
-    return await Promise.all(
-      picked.map(async (e): Promise<Activity> => {
-        const repo = e.repo.name.split("/")[1] ?? e.repo.name;
-        const repoUrl = `https://github.com/${e.repo.name}`;
-        if (e.type === "PushEvent") {
-          const commit = e.payload.head
-            ? await gh<{ commit: { message: string }; html_url: string }>(`/repos/${e.repo.name}/commits/${e.payload.head}`).catch(() => null)
-            : null;
-          return { id: e.id, kind: "push", repo, title: commit?.commit.message.split("\n")[0] ?? "Pushed commits", url: commit?.html_url ?? repoUrl, at: e.created_at };
-        }
-        if (e.type === "PullRequestEvent") {
-          // Events no longer carry the PR's title or merge state, so look the PR up.
-          const number = e.payload.pull_request?.number ?? e.payload.number;
-          const pr = number
-            ? await gh<{ title: string; html_url: string; merged: boolean }>(`/repos/${e.repo.name}/pulls/${number}`).catch(() => null)
-            : null;
-          const verb = e.payload.action === "opened" ? "Opened" : pr?.merged ? "Merged" : "Closed";
-          return { id: e.id, kind: "pr", repo, title: pr ? `${verb} #${number}: ${pr.title}` : `${verb} pull request #${number}`, url: pr?.html_url ?? repoUrl, at: e.created_at };
-        }
-        if (e.type === "ReleaseEvent" && e.payload.release) {
-          const r = e.payload.release;
-          return { id: e.id, kind: "release", repo, title: `Released ${r.name || r.tag_name}`, url: r.html_url, at: e.created_at };
-        }
-        return { id: e.id, kind: "repo", repo, title: "Created a new repository", url: repoUrl, at: e.created_at };
-      }),
-    );
-  } catch (error) {
-    console.error(error);
-    return [];
   }
 }
