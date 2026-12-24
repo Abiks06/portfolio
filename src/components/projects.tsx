@@ -47,7 +47,7 @@ export function Projects({ projects }: { projects: Project[] }) {
               <ViewTransition name={`note-${p.slug}`} share="note-morph" default="none">
                 {/* The heading above is the same link, so this one stays out of the tab order. */}
                 <Link href={page} prefetch className="project-shot" tabIndex={-1} aria-hidden="true">
-                  <Shot src={p.image} alt="" sizes="(max-width: 860px) 88vw, 600px" eager={i === 0} />
+                  <Shot src={p.image} alt="" eager={i === 0} />
                 </Link>
               </ViewTransition>
             )}

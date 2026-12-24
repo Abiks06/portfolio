@@ -19,9 +19,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Project screenshots, from this repo's `screenshots` branch. URLs carry the commit, so they never change.
-    remotePatterns: [{ protocol: "https", hostname: "raw.githubusercontent.com", pathname: "/Abiks06/**" }],
-    minimumCacheTTL: 2678400,
+    // The screenshots are already sized and compressed. Vercel's resizer has a monthly allowance and
+    // answers 402 once it's used up, which breaks every picture on the site.
+    unoptimized: true,
   },
 };
 

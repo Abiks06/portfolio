@@ -75,7 +75,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         </ViewTransition>
 
         <div className="wrap case-body">
-          {p.image && <Shot src={p.image} alt={`Screenshot of ${shortName(p.name)}`} sizes="(max-width: 1300px) 94vw, 1240px" eager />}
+          {p.image && <Shot src={p.image} alt={`Screenshot of ${shortName(p.name)}`} eager />}
 
           {p.highlights.length > 0 && (
             <section className="case-row">
